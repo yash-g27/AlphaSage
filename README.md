@@ -12,17 +12,87 @@ AlphaSAGE addresses these interconnected issues using three mathematical layers:
 
 1. **Structure-Aware Tree Encodings:** Expressions are treated as Abstract Syntax Trees (AST) parsed through a Relational Graph Convolutional Network (RGCN). This representation is invariant to semantically identical syntax variations (e.g., $open + close$ vs $close + open$).
 
-2. **Generative Flow Networks (GFlowNets):** Formula mining is treated as a state-space trajectory $\tau = (s_0 \rightarrow s_1 \rightarrow \dots \rightarrow s_n = \alpha)$ inside a directed acyclic graph. The policy is trained using Trajectory Balance (TB) loss:
-   $$\mathcal{L}_{TB}(\tau) = \left( \log Z_{\theta} + \sum_{t=1}^{n} \log P_F(s_t|s_{t-1}; \theta) - \log R(s_n) - \sum_{t=1}^{n} \log P_B(s_{t-1}|s_t; \theta) \right)^2$$
-   This guarantees that the probability of sampling any unique alpha expression is directly proportional to its downstream reward metric ($P_{\theta}(\alpha) \propto R(\alpha)$), driving multi-modal exploration.
+### 2. Generative Flow Networks (GFlowNets)
 
-3. **Multi-Faceted Dense Rewards:** The global reward objective balances raw signal returns with structural diversity:
-   $$R(\alpha, T) = R_{IC}(\alpha) + \lambda(T)R_{SA}(\alpha) + \eta(T)R_{NOV}(\alpha)$$
-   Where $R_{IC}$ evaluates the absolute cross-sectional correlation magnitude:
-   $$R_{IC}(\alpha) = \left| \mathbb{E}_d \left[ \frac{\text{Cov}(\alpha(X_d), y_d)}{\sqrt{\text{Var}(\alpha(X_d)) \cdot \text{Var}(y_d)}} \right] \right|$$
-   $R_{SA}$ measures structural-behavioral alignment, and $R_{NOV}$ applies a dynamic cross-correlation penalty against a factor library $\mathcal{F}_{\text{known}}$ to filter out redundant variations:
-   $$R_{NOV}(\alpha) = 1 - \max_{\alpha' \in \mathcal{F}_{\text{known}}} |IC(\alpha, \alpha')|$$
+Formula mining is treated as a state-space trajectory
 
+\[
+\tau = (s_0 \rightarrow s_1 \rightarrow \cdots \rightarrow s_n = \alpha)
+\]
+
+inside a directed acyclic graph. The policy is trained using the Trajectory Balance (TB) loss:
+
+\[
+\mathcal{L}_{TB}(\tau)
+=
+\left(
+\log Z_{\theta}
++
+\sum_{t=1}^{n}
+\log P_F(s_t \mid s_{t-1}; \theta)
+-
+\log R(s_n)
+-
+\sum_{t=1}^{n}
+\log P_B(s_{t-1} \mid s_t; \theta)
+\right)^2
+\]
+
+This guarantees that the probability of sampling any unique alpha expression is directly proportional to its downstream reward metric:
+
+\[
+P_{\theta}(\alpha) \propto R(\alpha)
+\]
+
+driving multi-modal exploration.
+
+---
+
+### 3. Multi-Faceted Dense Rewards
+
+The global reward objective balances raw signal returns with structural diversity:
+
+\[
+R(\alpha, T)
+=
+R_{IC}(\alpha)
++
+\lambda(T)R_{SA}(\alpha)
++
+\eta(T)R_{NOV}(\alpha)
+\]
+
+where \(R_{IC}\) evaluates the absolute cross-sectional correlation magnitude:
+
+\[
+R_{IC}(\alpha)
+=
+\left|
+\mathbb{E}_d
+\left[
+\frac{
+\mathrm{Cov}(\alpha(X_d), y_d)
+}{
+\sqrt{\mathrm{Var}(\alpha(X_d))}
+\cdot
+\sqrt{\mathrm{Var}(y_d)}
+}
+\right]
+\right|
+\]
+
+\(R_{SA}\) measures structural-behavioral alignment, and \(R_{NOV}\) applies a dynamic cross-correlation penalty against a factor library \(\mathcal{F}_{\text{known}}\) to filter out redundant variations:
+
+\[
+R_{NOV}(\alpha)
+=
+1
+-
+\max_{\alpha' \in \mathcal{F}_{\text{known}}}
+\left|
+C(\alpha,\alpha')
+\right|
+\]
 ---
 
 ## Repository Structure
